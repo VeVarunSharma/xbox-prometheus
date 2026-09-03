@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+target/
+.DS_Store
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+apps/desktop/.vite/
+apps/desktop/.cache/
+apps/desktop/build/sidecar/

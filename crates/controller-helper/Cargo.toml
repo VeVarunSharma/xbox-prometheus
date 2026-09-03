@@ -1,0 +1,25 @@
+[package]
+name = "controller-helper"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["sdl-dynamic"]
+sdl-dynamic = ["controller-backend/sdl-dynamic"]
+sdl-bundled = ["controller-backend/sdl-bundled"]
+
+[dependencies]
+controller-backend = { workspace = true, default-features = false }
+input-core.workspace = true
+platform-macos.workspace = true
+platform-windows.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+
+[build-dependencies]
+embed-resource.workspace = true

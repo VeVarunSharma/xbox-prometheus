@@ -1,0 +1,17 @@
+[package]
+name = "controller-backend"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["sdl-dynamic"]
+sdl-dynamic = ["sdl3/use-pkg-config"]
+sdl-bundled = ["sdl3/build-from-source"]
+
+[dependencies]
+input-core.workspace = true
+sdl3.workspace = true
+thiserror.workspace = true

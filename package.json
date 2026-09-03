@@ -1,0 +1,31 @@
+{
+  "name": "xbox-prometheus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Use an Xbox controller as a desktop pointer and radial command wheel.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "scripts": {
+    "build": "pnpm --filter @xbox-prometheus/protocol build && pnpm --filter @xbox-prometheus/desktop build",
+    "build:helper": "cargo build -p controller-helper --release",
+    "dev": "pnpm --filter @xbox-prometheus/desktop dev",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all --check",
+    "probe:controller": "cargo build -p controller-helper && pnpm --filter @xbox-prometheus/protocol build && node scripts/probe-controller.mjs",
+    "test": "pnpm test:rust && pnpm test:ts && pnpm test:integration",
+    "test:integration": "cargo build -p controller-helper && node scripts/test-helper.mjs",
+    "test:rust": "cargo test --workspace",
+    "test:ts": "pnpm --filter @xbox-prometheus/protocol build && vitest run",
+    "typecheck": "pnpm --filter @xbox-prometheus/protocol build && pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "26.2.0",
+    "prettier": "3.9.6",
+    "typescript": "7.0.2",
+    "vitest": "4.1.11"
+  }
+}

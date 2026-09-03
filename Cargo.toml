@@ -1,0 +1,52 @@
+[workspace]
+members = [
+  "crates/controller-backend",
+  "crates/controller-helper",
+  "crates/input-core",
+  "crates/platform-macos",
+  "crates/platform-windows",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/VeVarunSharma/xbox-prometheus"
+rust-version = "1.85"
+
+[workspace.dependencies]
+core-graphics = { version = "0.25.0", features = ["highsierra"] }
+core-foundation = "0.10.1"
+embed-resource = "3.0.11"
+input-core = { path = "crates/input-core" }
+controller-backend = { path = "crates/controller-backend", default-features = false }
+macos-accessibility-client = "0.0.2"
+objc2 = "0.6.3"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = [
+  "libc",
+  "NSRunningApplication",
+  "NSWorkspace",
+] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = [
+  "NSString",
+] }
+platform-macos = { path = "crates/platform-macos" }
+platform-windows = { path = "crates/platform-windows" }
+sdl3 = "0.18.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+uuid = { version = "1.18", features = ["serde", "v4"] }
+windows = { version = "0.62.2", features = [
+  "Win32_Foundation",
+  "Win32_System_Threading",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

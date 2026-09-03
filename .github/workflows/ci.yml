@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.33.0
+      - name: Install Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install native dependencies
+        run: brew install cmake ninja sdl3
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build protocol bindings
+        run: pnpm --filter @xbox-prometheus/protocol build
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Test
+        run: pnpm test
+      - name: Build application
+        run: pnpm build
+      - name: Build bundled helper
+        run: node scripts/build-sidecars.mjs --platform=mac --arch=arm64
+      - name: Validate package layout
+        env:
+          WINDOWS_PUBLISHER_NAME: Placeholder
+        run: >-
+          pnpm --filter @xbox-prometheus/desktop exec electron-builder
+          --dir --mac --arm64 --publish never
+          -c.forceCodeSigning=false -c.mac.identity=null -c.mac.notarize=false
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - name: Install pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.33.0
+      - name: Install Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: "24"
+          cache: pnpm
+      - name: Install JavaScript dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build protocol bindings
+        run: pnpm --filter @xbox-prometheus/protocol build
+      - name: Type-check
+        run: pnpm typecheck
+      - name: Test portable core
+        run: cargo test -p input-core -p platform-windows
+      - name: Test TypeScript
+        run: pnpm test:ts
+      - name: Build application
+        run: pnpm build
+      - name: Build bundled helper
+        run: node scripts/build-sidecars.mjs --platform=win --arch=x64
+      - name: Validate package layout
+        env:
+          WINDOWS_PUBLISHER_NAME: Placeholder
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: >-
+          pnpm --filter @xbox-prometheus/desktop exec electron-builder
+          --dir --win --x64 --publish never
+          -c.forceCodeSigning=false

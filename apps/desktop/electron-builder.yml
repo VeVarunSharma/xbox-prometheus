@@ -1,0 +1,67 @@
+appId: com.vevarunsharma.prometheus-controller
+productName: Prometheus Controller
+asar: true
+forceCodeSigning: true
+npmRebuild: false
+
+directories:
+  output: ../../release
+
+files:
+  - dist/**/*
+  - package.json
+
+extraResources:
+  - from: ../../LICENSE
+    to: LICENSE
+  - from: ../../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
+
+publish:
+  - provider: github
+    owner: VeVarunSharma
+    repo: xbox-prometheus
+
+mac:
+  category: public.app-category.utilities
+  icon: build/icon.icns
+  minimumSystemVersion: "15.0.0"
+  hardenedRuntime: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  notarize: true
+  mergeASARs: true
+  artifactName: "Prometheus-Controller-${version}-mac-universal.${ext}"
+  extraResources:
+    - from: build/sidecar/macos-${arch}
+      to: sidecar
+  binaries:
+    - Contents/Resources/sidecar/controller-helper
+    - Contents/Resources/sidecar/libSDL3.0.dylib
+  target:
+    - zip
+
+dmg:
+  sign: false
+
+win:
+  icon: build/icon.ico
+  target:
+    - nsis
+  requestedExecutionLevel: asInvoker
+  verifyUpdateCodeSignature: true
+  signtoolOptions:
+    publisherName: "${env.WINDOWS_PUBLISHER_NAME}"
+  artifactName: "Prometheus-Controller-${version}-win-x64-Setup.${ext}"
+  extraResources:
+    - from: build/sidecar/win-x64
+      to: sidecar
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: true
+  include: build/installer.nsh
+
+electronDownload:
+  cache: .cache/electron

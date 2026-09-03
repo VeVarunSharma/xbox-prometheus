@@ -1,0 +1,35 @@
+{
+  "name": "@xbox-prometheus/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/main/index.cjs",
+  "description": "Prometheus Controller desktop application",
+  "author": "Varun Sharma",
+  "license": "MIT",
+  "scripts": {
+    "build": "pnpm build:main && pnpm build:preload && pnpm build:renderer",
+    "build:main": "vite build --config vite.main.config.ts",
+    "build:preload": "vite build --config vite.preload.config.ts",
+    "build:renderer": "vite build --config vite.renderer.config.ts",
+    "dev": "node ../../scripts/dev.mjs",
+    "dist:mac": "node ../../scripts/build-sidecars.mjs --platform=mac --arch=universal && pnpm --dir ../.. build && electron-builder --mac zip --universal --publish never && node ../../scripts/create-dmg.mjs",
+    "dist:win": "node ../../scripts/build-sidecars.mjs --platform=win --arch=x64 && pnpm --dir ../.. build && electron-builder --win nsis --x64 --publish never",
+    "pack:mac:arm64": "node ../../scripts/build-sidecars.mjs --platform=mac --arch=arm64 && pnpm --dir ../.. build && electron-builder --dir --mac --arm64 --publish never -c.forceCodeSigning=false -c.mac.identity=null",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@xbox-prometheus/protocol": "workspace:*",
+    "electron-updater": "6.8.9",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitejs/plugin-react": "6.1.0",
+    "electron": "43.4.1",
+    "electron-builder": "26.15.7",
+    "vite": "8.2.2"
+  }
+}
